@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Individual Link Analytics</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Link Analytics</h1>
+
+        <p class="subtitle">Detailed performance of your shortened URL</p>
+
+        <div class="result">
+
+            <h3>Original URL</h3>
+            <p>{{ link.original_url }}</p>
+
+            <h3>Short Code</h3>
+            <p>{{ link.short_code }}</p>
+
+            <h3>Total Clicks</h3>
+            <p>{{ link.clicks }}</p>
+
+        </div>
+
+        <h2>Click History</h2>
+
+        <table>
+
+            <tr>
+                <th>S.No</th>
+                <th>Clicked Date and Time</th>
+            </tr>
+
+            {% for item in history %}
+
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.clicked_at }}</td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="2">No clicks recorded yet.</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        <br>
+
+        <a href="/">Back to Dashboard</a>
+
+    </div>
+
+</body>
+
+</html>

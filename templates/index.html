@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>URL Shortener with Click Analytics</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>URL Shortener</h1>
+
+        <p class="subtitle">
+            Make your long URLs short and track your clicks.
+        </p>
+
+
+        <!-- URL Shortener Form -->
+
+        <form method="POST">
+
+            <input
+                type="url"
+                name="url"
+                placeholder="Paste your long URL here..."
+                required
+            >
+
+            <button type="submit">Shorten URL</button>
+
+        </form>
+
+
+        <!-- Error Message -->
+
+        {% if error %}
+
+            <p class="error">{{ error }}</p>
+
+        {% endif %}
+
+
+        <!-- Generated Short URL -->
+
+        {% if short_url %}
+
+            <div class="result">
+
+                <h3>Your Short URL</h3>
+
+                <a href="{{ short_url }}" target="_blank">
+                    {{ short_url }}
+                </a>
+
+                <button onclick="copyURL('{{ short_url }}')">
+                    Copy Link
+                </button>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Dashboard Overview -->
+
+        <h2>Dashboard Overview</h2>
+
+        <div class="analytics">
+
+            <div class="card">
+
+                <h3>Total Links</h3>
+
+                <p>{{ total_links }}</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Total Clicks</h3>
+
+                <p>{{ total_clicks }}</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Daily Click Analytics -->
+
+        <h2>Daily Click Analytics</h2>
+
+        <div class="result">
+
+            <canvas id="clickChart"></canvas>
+
+            <p id="noDataMessage" style="display:none;">
+                No click data available yet.
+                Click your shortened URLs to generate analytics.
+            </p>
+
+        </div>
+
+
+        <!-- Top 5 Popular Links -->
+
+        <h2>Top 5 Popular Links</h2>
+
+        <table>
+
+            <tr>
+
+                <th>Original URL</th>
+
+                <th>Short Code</th>
+
+                <th>Clicks</th>
+
+            </tr>
+
+
+            {% for link in popular_links %}
+
+            <tr>
+
+                <td>{{ link.original_url }}</td>
+
+                <td>{{ link.short_code }}</td>
+
+                <td>{{ link.clicks }}</td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td colspan="3">
+                    No links available yet.
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+
+        <!-- All Your Links -->
+
+        <h2>All Your Links</h2>
+
+        <table>
+
+            <tr>
+
+                <th>Original URL</th>
+
+                <th>Short Code</th>
+
+                <th>Clicks</th>
+
+                <th>Analytics</th>
+
+            </tr>
+
+
+            {% for link in links %}
+
+            <tr>
+
+                <td>{{ link.original_url }}</td>
+
+                <td>
+
+                    <a href="/{{ link.short_code }}" target="_blank">
+                        {{ link.short_code }}
+                    </a>
+
+                </td>
+
+                <td>{{ link.clicks }}</td>
+
+                <td>
+
+                    <a href="/analytics/{{ link.short_code }}">
+                        View Analytics
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td colspan="4">
+                    No links created yet.
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <!-- Daily Click Graph JavaScript -->
+
+    <script>
+
+        const dailyLabels = {{ daily_clicks | map(attribute='click_date') | list | tojson }};
+
+        const dailyValues = {{ daily_clicks | map(attribute='total') | list | tojson }};
+
+
+        const chartElement = document.getElementById('clickChart');
+
+        const noDataMessage = document.getElementById('noDataMessage');
+
+
+        if (dailyLabels.length > 0) {
+
+            new Chart(chartElement, {
+
+                type: 'line',
+
+                data: {
+
+                    labels: dailyLabels,
+
+                    datasets: [{
+
+                        label: 'Total Clicks',
+
+                        data: dailyValues,
+
+                        borderWidth: 3,
+
+                        tension: 0.3,
+
+                        fill: true,
+
+                        pointRadius: 5
+
+                    }]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: true,
+
+                    plugins: {
+
+                        legend: {
+
+                            display: true
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text: 'Daily URL Click Activity'
+
+                        }
+
+                    },
+
+
+                    scales: {
+
+                        x: {
+
+                            title: {
+
+                                display: true,
+
+                                text: 'Date'
+
+                            }
+
+                        },
+
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            ticks: {
+
+                                precision: 0
+
+                            },
+
+                            title: {
+
+                                display: true,
+
+                                text: 'Number of Clicks'
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+        else {
+
+            chartElement.style.display = 'none';
+
+            noDataMessage.style.display = 'block';
+
+        }
+
+    </script>
+
+
+    <!-- Copy URL JavaScript -->
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
