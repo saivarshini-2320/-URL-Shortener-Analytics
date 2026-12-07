@@ -10,16 +10,13 @@ app = Flask(__name__)
 
 # 1. Connect to database
 def get_db():
-
     conn = sqlite3.connect("database.db")
     conn.row_factory = sqlite3.Row
-
     return conn
 
 
 # 2. Create database tables
 def create_table():
-
     conn = get_db()
 
     conn.execute("""
@@ -45,7 +42,6 @@ def create_table():
 
 # 3. Reset analytics manually when needed
 def reset_analytics():
-
     conn = get_db()
 
     conn.execute("UPDATE urls SET clicks = 0")
@@ -59,7 +55,6 @@ def reset_analytics():
 
 # 4. Generate unique short code
 def generate_code():
-
     return ''.join(
         random.choices(
             string.ascii_letters + string.digits,
@@ -78,7 +73,6 @@ def home():
     if request.method == "POST":
 
         original_url = request.form.get("url", "").strip()
-
         parsed = urlparse(original_url)
 
         if (
@@ -87,20 +81,16 @@ def home():
             or parsed.username
             or parsed.password
         ):
-
             error = "Please enter a valid URL."
 
         else:
-
             conn = get_db()
-
             code = generate_code()
 
             while conn.execute(
                 "SELECT id FROM urls WHERE short_code = ?",
                 (code,)
             ).fetchone():
-
                 code = generate_code()
 
             conn.execute(
@@ -206,7 +196,6 @@ def redirect_url(code):
         conn.commit()
 
         original_url = link["original_url"]
-
         conn.close()
 
         return redirect(original_url)
@@ -232,12 +221,10 @@ def link_analytics(code):
     ).fetchone()
 
     if not link:
-
         conn.close()
-
         return "Short URL not found", 404
 
-    # Get click history
+    # Get click history for this particular link
     history = conn.execute(
         """
         SELECT clicked_at
@@ -257,12 +244,15 @@ def link_analytics(code):
     )
 
 
-# 8. Start application
+# 8. Initialize database tables
+# This runs locally and on Render when Gunicorn imports the app.
+create_table()
+
+
+# 9. Start application locally
 if __name__ == "__main__":
 
-    create_table()
-
-    # IMPORTANT: Keep analytics reset disabled.
+    # Keep analytics reset disabled.
     # reset_analytics()
 
     app.run(debug=True)
